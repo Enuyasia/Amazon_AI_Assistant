@@ -1,0 +1,14 @@
+# Category tree — 3 top-level groups, 7 leaves.
+# Each leaf gets a samples/<leaf>/ folder created on first write.
+# Leaves can be extended at runtime by kb_categorizer (human one-click confirm).
+
+tracking:
+  - kids_gps_tracker
+  - airtag_kids_accessory
+  - wallet_tracker_card
+
+video_connectivity:
+  - wireless_carplay
+  - wireless_hdmi_kit
+  - wireless_hdmi_adapter
+  - lightning_hdmi_cable

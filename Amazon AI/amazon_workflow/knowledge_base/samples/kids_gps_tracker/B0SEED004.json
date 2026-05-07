@@ -1,0 +1,35 @@
+{
+  "asin": "B0SEED004",
+  "source": "seed",
+  "title": "GenericBrand GPS Tracker!!! Best Tracker Ever, #1 Locator, Tracker Tracker Tracker Finder Finder Finder",
+  "bullets": [
+    "GPS, GSM, WIFI, LBS, BT5.0, 400mAh, IP67, 40g, 45mm, ABS, silicone.",
+    "Supports 2G, 3G, Android 4, iOS 9, iOS 10.",
+    "Tracker, tracker, tracker, finder, finder, finder.",
+    "Money Back Guarantee, Lifetime Warranty, 100% Satisfaction.",
+    "Best-in-class, Premium, Revolutionary."
+  ],
+  "aplus_highlights": [
+    "banned symbols",
+    "root-word repetition",
+    "promotional claims"
+  ],
+  "quality_score": 3.5,
+  "compliance": "Fail",
+  "score_breakdown": {
+    "market_insight_50": 5.0,
+    "product_feature_30": 3.0,
+    "keyword_seo_20": 6.0,
+    "weighted": 4.6
+  },
+  "label": "anti_pattern",
+  "violations": [
+    "banned_symbol_in_title",
+    "root_word_tracker_x5",
+    "bullet_4_promotional"
+  ],
+  "method": "seed_override",
+  "critique": "",
+  "captured_at": "2026-05-07",
+  "category_leaf": "kids_gps_tracker"
+}

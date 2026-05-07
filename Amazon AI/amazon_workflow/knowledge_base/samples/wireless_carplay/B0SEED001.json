@@ -1,0 +1,30 @@
+{
+  "asin": "B0SEED001",
+  "source": "seed_manual_curation",
+  "title": "iShare Wireless CarPlay Adapter for iPhone, Converts Wired to Wireless CarPlay for Commute, Airport, and Classroom Use, Plug-and-Play Dongle Compatible with iPhone 15 and iPad Pro",
+  "bullets": [
+    "HANDS-FREE COMMUTE - Lets you answer calls and follow navigation the moment you sit in the car, so you can focus on traffic instead of fumbling with cables.",
+    "MULTI-SCENARIO READY - Works across commute, business travel, and classroom demos — pairs once and reconnects automatically whenever your iPhone is nearby.",
+    "STABLE CONNECTION - Built with aerospace-grade chipset for crystal clear audio and no-drop handoff between Apple Maps, Spotify, and Siri.",
+    "UNIVERSAL FIT - Plugs into any factory CarPlay port and supports recent iPhone models including iPhone 15 and iPad Pro running iOS 17.",
+    "PEACE OF MIND - Designed for drivers who want effortless pairing without root access or phone modifications."
+  ],
+  "aplus_highlights": [
+    "multi-scenario persona",
+    "emotional benefit framing"
+  ],
+  "quality_score": 9.3,
+  "compliance": "Pass",
+  "score_breakdown": {
+    "market_insight_50": 7.5,
+    "product_feature_30": 8.0,
+    "keyword_seo_20": 6.0,
+    "weighted": 7.35
+  },
+  "label": "golden_sample",
+  "violations": [],
+  "method": "seed_override",
+  "critique": "",
+  "captured_at": "2026-05-07",
+  "category_leaf": "wireless_carplay"
+}

@@ -1,0 +1,26 @@
+{
+  "asin": "B0NEW123",
+  "source": "stage5_scraper",
+  "title": "Anker Wireless CarPlay Adapter, Plug-and-Play Dongle for iPhone 15 and iPad Pro, Hands-Free Commute and Business Travel",
+  "bullets": [
+    "HANDS-FREE COMMUTE - Lets you take calls the moment you start the car.",
+    "MULTI-SCENARIO - Works in commute, airport, and office pickup settings.",
+    "STABLE CONNECTION - Reconnects automatically when your iPhone is nearby.",
+    "UNIVERSAL FIT - Compatible with recent flagships including iPhone 15 and iPad Pro on iOS 17.",
+    "PEACE OF MIND - Effortless pairing, no phone modifications needed."
+  ],
+  "quality_score": 7.17,
+  "compliance": "Pass",
+  "score_breakdown": {
+    "market_insight_50": 7.5,
+    "product_feature_30": 7.4,
+    "keyword_seo_20": 6.0,
+    "weighted": 7.17
+  },
+  "label": "neutral",
+  "violations": [],
+  "method": "heuristic",
+  "critique": "",
+  "captured_at": "2026-05-07",
+  "category_leaf": "wireless_carplay"
+}

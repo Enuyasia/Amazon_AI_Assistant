@@ -1,0 +1,26 @@
+# Cloudflare Tunnel 配置模板
+#
+# 使用步骤：
+#   1. cloudflared tunnel login                          # 浏览器授权 hanyudollen.com
+#   2. cloudflared tunnel create amazon-ai               # 记下输出里的 UUID
+#   3. cloudflared tunnel route dns amazon-ai ai.hanyudollen.com
+#   4. 把下面的 <UUID> 替换成第 2 步生成的 UUID
+#   5. 把此文件另存为：C:\Users\曾涵宇\.cloudflared\config.yml
+#   6. 跑 start_public.bat
+
+tunnel: amazon-ai
+credentials-file: C:\Users\曾涵宇\.cloudflared\<UUID>.json
+
+ingress:
+  # 主入口：ai.hanyudollen.com → 本机 8000
+  - hostname: ai.hanyudollen.com
+    service: http://localhost:8000
+    originRequest:
+      connectTimeout: 30s
+      # WebSocket 长连接心跳，默认 100s，延长到 10 分钟，避免市场报告/辩论期间前端掉线
+      keepAliveTimeout: 600s
+      # 一条工作流最坏情况跑几分钟，别让隧道误杀
+      noHappyEyeballs: true
+
+  # 兜底：其他域名/路径全部 404
+  - service: http_status:404

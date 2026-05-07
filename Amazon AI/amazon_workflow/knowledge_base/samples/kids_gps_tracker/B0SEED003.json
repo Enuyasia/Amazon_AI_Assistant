@@ -1,0 +1,30 @@
+{
+  "asin": "B0SEED003",
+  "source": "seed",
+  "title": "PeaceKeeper Kids GPS Tracker Watch with Real-Time Location, SOS Button, and Two-Way Calling for School Commute, Playground, and Family Travel",
+  "bullets": [
+    "PEACE OF MIND AT SCHOOL - Lets you see your child's location in real time so you can focus on work while they walk home from school.",
+    "ONE-BUTTON SOS - In an emergency your child presses one button and instantly calls up to three family contacts — no more panic in an unfamiliar playground.",
+    "MULTI-SCENARIO DESIGN - Works across school commute, after-school pickup, family travel, and camping trips with long battery life.",
+    "KID-FRIENDLY FIT - Lightweight band sized for children with a comfortable silicone strap and splash-resistant build.",
+    "EFFORTLESS SETUP - Pairs with the companion app in minutes so parents of any age can track without technical setup."
+  ],
+  "aplus_highlights": [
+    "parent emotional hook",
+    "scenario coverage"
+  ],
+  "quality_score": 9.1,
+  "compliance": "Pass",
+  "score_breakdown": {
+    "market_insight_50": 7.5,
+    "product_feature_30": 8.0,
+    "keyword_seo_20": 6.0,
+    "weighted": 7.35
+  },
+  "label": "golden_sample",
+  "violations": [],
+  "method": "seed_override",
+  "critique": "",
+  "captured_at": "2026-05-07",
+  "category_leaf": "kids_gps_tracker"
+}

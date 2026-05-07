@@ -1,0 +1,54 @@
+# ── Secrets & local config ────────────────────────────────────────────────
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+
+# ── Python artifacts ──────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ── Virtualenv ────────────────────────────────────────────────────────────
+.venv/
+venv/
+env/
+ENV/
+
+# ── IDE / editor ──────────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# ── OS junk ───────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ── Claude Code local state ───────────────────────────────────────────────
+.claude/settings.local.json
+.claude/projects/
+.claude/scheduled_tasks.json
+
+# ── Runtime logs & temp outputs ───────────────────────────────────────────
+logs/
+*.log
+*.tmp
+tmp/
+.cache/
+
+# ── LangGraph / checkpointer (if any) ─────────────────────────────────────
+checkpoints/
+*.sqlite
+*.sqlite3
+*.db

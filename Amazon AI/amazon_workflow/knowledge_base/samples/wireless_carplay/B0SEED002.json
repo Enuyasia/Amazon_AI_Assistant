@@ -1,0 +1,33 @@
+{
+  "asin": "B0SEED002",
+  "source": "seed",
+  "title": "vnilrgle Wireless CarPlay Dongle, 2.4GHz+5GHz Dual Band, BT5.0, USB-A, 12V-24V, Plug Play, Tracker Finder Locator Finder Tracker Adapter Tracker",
+  "bullets": [
+    "SPEC: 2.4GHz, 5GHz, BT5.0, USB-A, 12V, 24V, plug-and-play, tracker, finder, locator, dongle, adapter.",
+    "SPEC: Supports iPhone 6s, iPhone 7, iPhone 8, iOS 14, iOS 15.",
+    "SPEC: 60g, 45mm, black plastic, CE/FCC, 1 year.",
+    "SPEC: Tracker, finder, locator, tracker, finder, locator.",
+    "GUARANTEE: Lifetime Warranty and 100% Satisfaction or Full Refund."
+  ],
+  "aplus_highlights": [
+    "keyword stuffing",
+    "banned warranty language"
+  ],
+  "quality_score": 4.2,
+  "compliance": "Fail",
+  "score_breakdown": {
+    "market_insight_50": 5.5,
+    "product_feature_30": 3.0,
+    "keyword_seo_20": 3.5,
+    "weighted": 4.35
+  },
+  "label": "anti_pattern",
+  "violations": [
+    "root_word_tracker_x3",
+    "bullet_5_promotional"
+  ],
+  "method": "seed_override",
+  "critique": "",
+  "captured_at": "2026-05-07",
+  "category_leaf": "wireless_carplay"
+}

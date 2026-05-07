@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LangGraph Visualizer</title>
+<script src="https://cdn.jsdelivr.net/npm/cytoscape@3.28.1/dist/cytoscape.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dagre@0.8.5/dist/dagre.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/cytoscape-dagre@2.5.0/cytoscape-dagre.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#0f1117;color:#e2e8f0;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+.topbar{display:flex;align-items:center;gap:12px;padding:10px 16px;background:#1a1d27;border-bottom:1px solid #2d3148;flex-shrink:0}
+.logo{font-size:15px;font-weight:700;color:#7c6af7;letter-spacing:.5px}
+.logo span{color:#a78bfa}
+.file-wrap{display:flex;align-items:center;gap:8px;flex:1}
+.file-wrap label{font-size:12px;color:#94a3b8;white-space:nowrap}
+#fileSelect{flex:1;max-width:400px;background:#252836;border:1px solid #3d4166;color:#e2e8f0;padding:5px 10px;border-radius:6px;font-size:13px;cursor:pointer}
+#fileSelect:focus{outline:none;border-color:#7c6af7}
+.sdot{width:8px;height:8px;border-radius:50%;background:#4ade80;flex-shrink:0}
+.sdot.err{background:#f87171}.sdot.idle{background:#94a3b8}
+#stxt{font-size:12px;color:#94a3b8}
+.btn{padding:5px 12px;border-radius:6px;border:none;cursor:pointer;font-size:12px;font-weight:500;transition:background .15s}
+.btn-p{background:#7c6af7;color:#fff}.btn-p:hover{background:#6d5ce7}
+.btn-g{background:#252836;color:#94a3b8;border:1px solid #3d4166}.btn-g:hover{background:#2d3148;color:#e2e8f0}
+.pulse-wrap{display:flex;align-items:center;gap:6px;font-size:11px;color:#64748b}
+.pulse{width:6px;height:6px;border-radius:50%;background:#4ade80;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.main{display:flex;flex:1;overflow:hidden}
+.cpanel{width:420px;flex-shrink:0;display:flex;flex-direction:column;border-right:1px solid #2d3148;background:#13151f}
+.ph{padding:8px 14px;font-size:11px;font-weight:600;color:#64748b;text-transform:uppercase;letter-spacing:.8px;border-bottom:1px solid #2d3148;display:flex;align-items:center;justify-content:space-between}
+#codeEditor{flex:1;background:#13151f;color:#cdd6f4;border:none;padding:14px;font-family:"Cascadia Code","Fira Code",Consolas,monospace;font-size:13px;line-height:1.6;resize:none;outline:none;tab-size:4}
+#codeEditor::placeholder{color:#3d4166}
+.gpanel{flex:1;display:flex;flex-direction:column;position:relative}
+#cy{flex:1;background:#0f1117}
+.legend{position:absolute;bottom:16px;left:16px;background:rgba(26,29,39,.92);border:1px solid #2d3148;border-radius:8px;padding:10px 14px;font-size:11px;color:#94a3b8;backdrop-filter:blur(4px)}
+.li{display:flex;align-items:center;gap:8px;margin-bottom:5px}.li:last-child{margin-bottom:0}
+.ld{width:12px;height:12px;border-radius:3px;flex-shrink:0}
+.gtb{position:absolute;top:12px;right:12px;display:flex;gap:6px}
+.errbanner{display:none;position:absolute;top:12px;left:50%;transform:translateX(-50%);background:#3b1f1f;border:1px solid #f87171;color:#fca5a5;padding:8px 16px;border-radius:8px;font-size:12px;max-width:500px;text-align:center;z-index:10}
+.empty{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;color:#3d4166;pointer-events:none}
+.empty .icon{font-size:48px;margin-bottom:12px}
+.empty p{font-size:14px;line-height:1.6}
+.ninfo{display:none;position:absolute;bottom:16px;right:16px;background:rgba(26,29,39,.95);border:1px solid #3d4166;border-radius:8px;padding:12px 16px;font-size:12px;min-width:180px;backdrop-filter:blur(4px)}
+.ninfo .nt{font-weight:600;color:#a78bfa;margin-bottom:6px}
+.ninfo .nr{color:#94a3b8;margin-bottom:3px}.ninfo .nr span{color:#e2e8f0}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="logo">Lang<span>Graph</span> Visualizer</div>
+  <div class="file-wrap">
+    <label>Watch file:</label>
+    <select id="fileSelect"><option value="">-- Select Python file --</option></select>
+    <button class="btn btn-g" onclick="loadFiles()">Refresh</button>
+  </div>
+  <div class="pulse-wrap"><div class="pulse"></div>Live sync</div>
+  <div class="sdot idle" id="sdot"></div>
+  <span id="stxt">Ready</span>
+</div>
+<div class="main">
+  <div class="cpanel">
+    <div class="ph">
+      <span>Code Editor</span>
+      <button class="btn btn-p" onclick="parseCode()" style="padding:3px 10px;font-size:11px;">&#9654; Parse</button>
+    </div>
+    <textarea id="codeEditor" placeholder="Paste LangGraph code here and click Parse (Ctrl+Enter)...
+
+Example:
+from langgraph.graph import StateGraph, END, START
+
+graph = StateGraph(dict)
+graph.add_node('agent', agent_fn)
+graph.add_node('tools', tool_fn)
+graph.add_edge(START, 'agent')
+graph.add_edge('agent', 'tools')
+graph.add_edge('tools', END)
+"></textarea>
+  </div>
+  <div class="gpanel">
+    <div id="cy"></div>
+    <div class="empty" id="emptyState">
+      <div class="icon">&#128279;</div>
+      <p>Select a file above or paste code<br>in the editor and click Parse</p>
+    </div>
+    <div class="errbanner" id="errBanner"></div>
+    <div class="gtb">
+      <button class="btn btn-g" onclick="cy&&cy.fit()">Fit</button>
+      <button class="btn btn-g" onclick="cy&&cy.zoom(cy.zoom()*1.2)">+</button>
+      <button class="btn btn-g" onclick="cy&&cy.zoom(cy.zoom()*.8)">-</button>
+      <button class="btn btn-g" onclick="relayout()">&#8635; Layout</button>
+    </div>
+    <div class="legend">
+      <div class="li"><div class="ld" style="background:#7c6af7"></div>Node</div>
+      <div class="li"><div class="ld" style="background:#06b6d4;border-radius:50%"></div>START / END</div>
+      <div class="li"><div class="ld" style="background:#f59e0b;border-radius:50%"></div>Conditional edge</div>
+    </div>
+    <div class="ninfo" id="ninfo">
+      <div class="nt" id="niTitle">Node</div>
+      <div class="nr">Type: <span id="niType">-</span></div>
+      <div class="nr">ID: <span id="niId">-</span></div>
+    </div>
+  </div>
+</div>
+<script>
+let cy=null,pollTimer=null,currentFile=null;
+
+function initCy(elements){
+  if(cy)cy.destroy();
+  cy=cytoscape({
+    container:document.getElementById('cy'),
+    elements:elements,
+    style:[
+      {selector:'node',style:{'label':'data(label)','text-valign':'center','text-halign':'center','color':'#e2e8f0','font-size':'13px','font-weight':'500','background-color':'#2d2f4a','border-width':2,'border-color':'#7c6af7','width':'label','height':36,'padding':'10px','shape':'roundrectangle','text-wrap':'wrap','text-max-width':'120px'}},
+      {selector:'node[type="start_end"]',style:{'background-color':'#0e4f5c','border-color':'#06b6d4','color':'#67e8f9','font-weight':'700','shape':'ellipse','width':60,'height':36}},
+      {selector:'node[type="unknown"]',style:{'background-color':'#2a2a2a','border-color':'#64748b','border-style':'dashed','color':'#94a3b8'}},
+      {selector:'node:selected',style:{'border-color':'#a78bfa','border-width':3,'background-color':'#3d3060'}},
+      {selector:'edge',style:{'width':2,'line-color':'#4a5080','target-arrow-color':'#4a5080','target-arrow-shape':'triangle','curve-style':'bezier','arrow-scale':1.2}},
+      {selector:'edge[type="conditional"]',style:{'line-color':'#d97706','target-arrow-color':'#d97706','line-style':'dashed','label':'data(label)','font-size':'10px','color':'#fbbf24','text-background-color':'#0f1117','text-background-opacity':0.8,'text-background-padding':'2px'}},
+      {selector:'edge:selected',style:{'line-color':'#a78bfa','target-arrow-color':'#a78bfa','width':3}},
+    ],
+    layout:{name:'dagre',rankDir:'TB',nodeSep:60,rankSep:80,padding:40},
+    wheelSensitivity:0.3,
+  });
+  cy.on('tap','node',function(e){
+    var n=e.target;
+    document.getElementById('ninfo').style.display='block';
+    document.getElementById('niTitle').textContent=n.data('label');
+    document.getElementById('niType').textContent=n.data('type')||'node';
+    document.getElementById('niId').textContent=n.id();
+  });
+  cy.on('tap',function(e){if(e.target===cy)document.getElementById('ninfo').style.display='none';});
+}
+
+function renderGraph(data){
+  var eb=document.getElementById('errBanner'),es=document.getElementById('emptyState'),sd=document.getElementById('sdot'),st=document.getElementById('stxt');
+  if(data.error){eb.textContent='Parse error: '+data.error;eb.style.display='block';sd.className='sdot err';st.textContent='Error';return;}
+  eb.style.display='none';
+  if(!data.nodes||data.nodes.length===0){es.style.display='block';sd.className='sdot idle';st.textContent='No nodes found';if(cy){cy.destroy();cy=null;}return;}
+  es.style.display='none';sd.className='sdot';st.textContent=data.nodes.length+' nodes / '+data.edges.length+' edges';
+  var elements=[],special=new Set(['START','END','__start__','__end__']),nodeIds=new Set(data.nodes.map(function(n){return n.id;}));
+  data.edges.forEach(function(e){
+    ['source','target'].forEach(function(k){
+      if(special.has(e[k])&&!nodeIds.has(e[k])){elements.push({data:{id:e[k],label:e[k],type:'start_end'}});nodeIds.add(e[k]);}
+    });
+  });
+  data.nodes.forEach(function(n){elements.push({data:{id:n.id,label:n.label||n.id,type:special.has(n.id)?'start_end':(n.type||'node')}});});
+  data.edges.forEach(function(e,i){
+    if(e.target==='?')return;
+    elements.push({data:{id:'e'+i,source:e.source,target:e.target,type:e.type||'edge',label:e.label||''}});
+  });
+  initCy(elements);
+}
+
+function relayout(){if(cy)cy.layout({name:'dagre',rankDir:'TB',nodeSep:60,rankSep:80,padding:40}).run();}
+
+async function loadFiles(){
+  var res=await fetch('/api/files'),data=await res.json(),sel=document.getElementById('fileSelect'),prev=sel.value;
+  sel.innerHTML='<option value="">-- Select Python file --</option>';
+  data.files.forEach(function(f){var o=document.createElement('option');o.value=f;o.textContent=f;if(f===prev||f===data.current)o.selected=true;sel.appendChild(o);});
+  // auto-select my_agent.py if present, otherwise first file
+  if(!prev&&data.files.length>0){
+    var preferred=data.files.find(function(f){return f.indexOf('agent')>=0||f.indexOf('graph')>=0;})||data.files[0];
+    sel.value=preferred;selectFile(preferred);
+  }
+}
+
+async function selectFile(file){
+  if(!file)return;
+  currentFile=file;document.getElementById('stxt').textContent='Loading...';
+  await fetch('/api/select',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({file:file})});
+  var gr=await fetch('/api/graph'),gd=await gr.json();
+  renderGraph(gd);
+  startPolling();
+}
+
+function startPolling(){
+  if(pollTimer)clearInterval(pollTimer);
+  pollTimer=setInterval(async function(){
+    if(!currentFile)return;
+    var res=await fetch('/api/graph'),data=await res.json();
+    renderGraph(data);
+  },1500);
+}
+
+async function parseCode(){
+  var code=document.getElementById('codeEditor').value.trim();
+  if(!code)return;
+  if(pollTimer){clearInterval(pollTimer);pollTimer=null;}
+  currentFile=null;document.getElementById('fileSelect').value='';document.getElementById('stxt').textContent='Parsing...';
+  var res=await fetch('/api/parse_text',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:code})}),data=await res.json();
+  renderGraph(data);
+}
+
+document.getElementById('codeEditor').addEventListener('keydown',function(e){
+  if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();parseCode();}
+  if(e.key==='Tab'){e.preventDefault();var s=this.selectionStart,en=this.selectionEnd;this.value=this.value.substring(0,s)+'    '+this.value.substring(en);this.selectionStart=this.selectionEnd=s+4;}
+});
+document.getElementById('fileSelect').addEventListener('change',function(){if(this.value)selectFile(this.value);});
+
+loadFiles();
+</script>
+</body>
+</html>

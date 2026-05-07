@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amazon 研究工作流 · Intelligence Desk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,300..900,30..100&family=Source+Serif+4:ital,opsz,wght@0,8..60,300..700;1,8..60,400..600&family=JetBrains+Mono:wght@400;500;600&family=Noto+Serif+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   Amazon Research Workflow — Editorial Business Edition
+   Palette: ivory paper × ink navy × bordeaux accent
+   ============================================================ */
+:root{
+  --paper:#f4efe6;
+  --paper-warm:#ebe4d5;
+  --paper-line:#d9cfb8;
+  --rule:#2a2420;
+  --hairline:rgba(42,36,32,.18);
+  --hairline-strong:rgba(42,36,32,.38);
+  --ink:#1a1410;
+  --ink-soft:#3a322b;
+  --ink-mute:#6b5f52;
+  --navy:#0f1e3a;
+  --navy-deep:#081328;
+  --bordeaux:#6b1a2e;
+  --bordeaux-bright:#8a2236;
+  --gold:#a17d3a;
+  --success:#2d4a2b;
+  --warn:#7a5a1a;
+  --err:#7a1f22;
+  --shadow-soft:0 1px 0 rgba(42,36,32,.04), 0 20px 40px -24px rgba(15,30,58,.18);
+  --serif-display:'Fraunces','Noto Serif SC',ui-serif,Georgia,serif;
+  --serif-body:'Source Serif 4','Noto Serif SC',ui-serif,Georgia,serif;
+  --mono:'JetBrains Mono',ui-monospace,'SFMono-Regular',Menlo,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:var(--serif-body);
+  font-size:14px;line-height:1.65;color:var(--ink);
+  background:var(--paper);
+  /* paper grain: layered radial + subtle noise via SVG */
+  background-image:
+    radial-gradient(ellipse 1400px 900px at 15% -10%, rgba(255,250,238,.55), transparent 60%),
+    radial-gradient(ellipse 1200px 900px at 95% 105%, rgba(107,26,46,.05), transparent 55%),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.10 0 0 0 0 0.08 0 0 0 0 0.06 0 0 0 0.035 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  display:flex;flex-direction:column;overflow:hidden;
+  font-feature-settings:"ss01","kern","liga","onum";
+  -webkit-font-smoothing:antialiased;
+}
+
+/* --- MASTHEAD ---------------------------------------------- */
+.header{
+  flex-shrink:0;
+  padding:18px 40px 14px;
+  border-bottom:1px solid var(--rule);
+  background:linear-gradient(180deg, rgba(244,239,230,.85), rgba(244,239,230,0));
+  display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:24px;
+  position:relative;
+}
+.header::after{
+  content:"";position:absolute;left:40px;right:40px;bottom:-3px;height:1px;
+  background:var(--rule);
+}
+.masthead-left,.masthead-right{
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;
+  color:var(--ink-mute);text-transform:uppercase;
+}
+.masthead-right{text-align:right}
+.masthead-right b{color:var(--bordeaux);font-weight:600;letter-spacing:.22em}
+.masthead-center{text-align:center}
+.masthead-eyebrow{
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.42em;
+  color:var(--bordeaux);text-transform:uppercase;margin-bottom:4px;
+}
+.header h1{
+  font-family:var(--serif-display);
+  font-weight:400;font-size:32px;line-height:1;letter-spacing:-.015em;
+  color:var(--ink);font-variation-settings:"SOFT" 30, "opsz" 110;
+  white-space:nowrap;
+}
+.header h1 em{
+  font-style:italic;font-weight:300;color:var(--bordeaux);
+  font-variation-settings:"SOFT" 100, "opsz" 144;
+}
+.header h1 .sep{display:inline-block;width:.55em;color:var(--ink-mute)}
+.masthead-meta{
+  grid-column:1 / -1;
+  display:flex;justify-content:space-between;align-items:center;
+  font-family:var(--mono);font-size:10px;letter-spacing:.22em;
+  color:var(--ink-mute);text-transform:uppercase;
+  padding-top:10px;
+  border-top:1px solid var(--hairline);
+  margin-top:10px;
+}
+.masthead-meta .dot{display:inline-block;width:3px;height:3px;border-radius:50%;background:var(--ink-mute);margin:0 10px;transform:translateY(-2px)}
+
+/* --- LAYOUT ------------------------------------------------ */
+.layout{display:flex;flex:1;overflow:hidden;gap:0;padding:0}
+
+/* --- SIDEBAR (DOCKET) -------------------------------------- */
+.sidebar{
+  width:300px;flex-shrink:0;
+  background:linear-gradient(180deg, var(--paper) 0%, var(--paper-warm) 100%);
+  border-right:1px solid var(--rule);
+  display:flex;flex-direction:column;overflow:hidden;
+  position:relative;
+}
+.sidebar::before{
+  content:"";position:absolute;top:0;right:-1px;bottom:0;width:1px;
+  background:repeating-linear-gradient(to bottom, var(--hairline-strong) 0 6px, transparent 6px 12px);
+}
+.sidebar-top{padding:24px 22px 20px;border-bottom:1px solid var(--rule);position:relative}
+.sidebar-top h3,.sidebar-steps h3{
+  font-family:var(--mono);font-size:9.5px;font-weight:600;
+  letter-spacing:.32em;text-transform:uppercase;color:var(--bordeaux);
+  margin-bottom:14px;
+  padding-bottom:8px;border-bottom:1px solid var(--hairline);
+  display:flex;align-items:baseline;justify-content:space-between;
+}
+.sidebar-top h3::before,.sidebar-steps h3::before{
+  content:"§";font-family:var(--serif-display);font-style:italic;font-weight:300;
+  font-size:16px;color:var(--bordeaux);letter-spacing:0;
+  margin-right:8px;transform:translateY(2px);display:inline-block;
+}
+.sidebar-top h3::after{content:"I";letter-spacing:0;font-weight:400;color:var(--ink-mute)}
+.sidebar-steps h3::after{content:"II";letter-spacing:0;font-weight:400;color:var(--ink-mute)}
+
+.input-group{margin-bottom:14px}
+.input-group label{
+  display:block;
+  font-family:var(--mono);font-size:10px;letter-spacing:.22em;
+  text-transform:uppercase;color:var(--ink-mute);margin-bottom:6px;
+}
+.input-group input,.input-group textarea{
+  width:100%;
+  background:transparent;
+  border:none;border-bottom:1px solid var(--hairline-strong);
+  border-radius:0;padding:8px 2px 8px;
+  font-family:var(--serif-body);font-size:14px;color:var(--ink);
+  outline:none;transition:border-color .2s ease, background .2s ease;
+}
+.input-group input::placeholder,.input-group textarea::placeholder{
+  color:var(--ink-mute);font-style:italic;font-weight:300;opacity:.7;
+}
+.input-group input:focus,.input-group textarea:focus{
+  border-bottom-color:var(--bordeaux);
+  background:linear-gradient(180deg,transparent 85%, rgba(107,26,46,.06) 100%);
+}
+.input-group textarea{
+  resize:vertical;min-height:92px;line-height:1.55;
+  padding:10px 12px;
+  border:1px solid var(--hairline-strong);
+  background:rgba(255,250,238,.5);
+}
+.input-group textarea:focus{
+  border-color:var(--bordeaux);background:rgba(255,250,238,.9);
+}
+
+/* --- BUTTONS ----------------------------------------------- */
+.btn{
+  border:1px solid var(--rule);
+  background:transparent;color:var(--ink);
+  padding:10px 18px;border-radius:0;
+  font-family:var(--mono);font-size:10.5px;font-weight:500;
+  letter-spacing:.22em;text-transform:uppercase;
+  cursor:pointer;transition:all .18s ease;
+  position:relative;
+}
+.btn:hover{background:var(--ink);color:var(--paper)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn:disabled:hover{background:transparent;color:var(--ink)}
+.btn-primary{
+  width:100%;
+  background:var(--ink);color:var(--paper);
+  border-color:var(--ink);padding:14px 18px;
+  font-weight:600;letter-spacing:.28em;
+  display:flex;align-items:center;justify-content:center;gap:10px;
+}
+.btn-primary::before{
+  content:"▸";font-family:var(--serif-display);font-style:italic;
+  color:var(--bordeaux);font-size:16px;letter-spacing:0;transform:translateY(-1px);
+}
+.btn-primary:hover{background:var(--bordeaux);border-color:var(--bordeaux)}
+.btn-primary:hover::before{color:var(--paper)}
+.btn-success{background:var(--navy);color:var(--paper);border-color:var(--navy)}
+.btn-success:hover{background:var(--bordeaux);border-color:var(--bordeaux);color:var(--paper)}
+.btn-default{background:transparent;color:var(--ink)}
+.btn-default:hover{background:var(--ink);color:var(--paper)}
+/* Regenerate button retains inline overrides from script but we restyle: */
+#regenBtn{
+  background:transparent !important;
+  border:1px dashed var(--bordeaux) !important;
+  color:var(--bordeaux) !important;
+  margin-left:10px;
+}
+#regenBtn:hover{background:var(--bordeaux) !important;color:var(--paper) !important;border-style:solid !important}
+
+/* --- SIDEBAR STEPS (DOCKET TIMELINE) ----------------------- */
+.sidebar-steps{flex:1;overflow-y:auto;padding:22px}
+.docket-hint{
+  font-size:11px;line-height:1.55;color:var(--ink-mute);
+  padding:8px 10px;margin-bottom:12px;
+  border:1px dashed var(--hairline-strong);background:rgba(255,250,238,.4);
+  font-style:italic;
+}
+.step{
+  display:flex;align-items:flex-start;gap:12px;
+  padding:10px 6px 10px 12px;
+  margin-bottom:2px;
+  border-left:1px solid var(--hairline);
+  position:relative;
+  transition:background .15s ease, border-color .2s ease;
+  cursor:default;
+}
+.step.step-node{cursor:pointer}
+.step.step-node:hover{background:rgba(107,26,46,.05);border-left-color:var(--bordeaux)}
+.step.step-node:hover .step-fork{opacity:1}
+.step-fork{
+  opacity:0;transition:opacity .15s ease;
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.15em;
+  color:var(--bordeaux);padding:2px 6px;
+  border:1px solid var(--bordeaux);background:transparent;
+  text-transform:uppercase;white-space:nowrap;
+  align-self:center;flex-shrink:0;margin-left:auto;cursor:pointer;
+}
+.step-fork:hover{background:var(--bordeaux);color:var(--paper)}
+.step:hover{background:rgba(255,250,238,.3)}
+.step-icon{
+  width:22px;height:22px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-size:10px;font-weight:600;
+  border:1px solid var(--hairline-strong);border-radius:50%;
+  background:var(--paper);color:var(--ink-mute);
+  margin-top:1px;letter-spacing:0;
+}
+.step-icon.done{background:var(--navy);color:var(--paper);border-color:var(--navy)}
+.step-icon.running{background:var(--bordeaux);color:var(--paper);border-color:var(--bordeaux);animation:pulse 1.6s ease-in-out infinite}
+.step-icon.error{background:var(--err);color:var(--paper);border-color:var(--err)}
+.step-icon.pending{background:var(--paper)}
+.step-text{
+  font-family:var(--serif-body);font-size:12.5px;line-height:1.5;
+  color:var(--ink-soft);padding-top:2px;
+  word-break:break-word;
+}
+.step-text.done{color:var(--ink)}
+.step-text.running{color:var(--bordeaux);font-style:italic}
+.step-text.error{color:var(--err);font-weight:600}
+.step-debate{
+  opacity:.85;transition:opacity .15s ease, background .15s ease;
+  font-size:14px;padding:0 6px;margin-left:4px;cursor:pointer;
+  border:1px solid var(--hairline-strong);background:transparent;
+  color:var(--bordeaux);align-self:center;line-height:1.4;
+}
+.step-debate:hover{opacity:1;background:var(--bordeaux);color:var(--paper)}
+
+/* --- DEBATE MODAL ------------------------------------------ */
+.debate-overlay{
+  position:fixed;inset:0;background:rgba(26,20,16,.55);
+  display:none;align-items:center;justify-content:center;z-index:9000;
+}
+.debate-overlay.show{display:flex;animation:fade-in .2s ease both}
+.debate-modal{
+  background:#fbf6ec;border:1px solid var(--rule);max-width:1040px;width:92%;
+  max-height:86vh;overflow-y:auto;padding:28px 32px 24px;
+  box-shadow:0 20px 60px -20px rgba(15,30,58,.35);position:relative;
+}
+.debate-modal h3{
+  font-family:var(--serif-display);font-size:22px;font-weight:500;
+  margin-bottom:6px;color:var(--ink);
+}
+.debate-close{
+  position:absolute;top:14px;right:18px;background:transparent;border:none;
+  font-size:22px;cursor:pointer;color:var(--ink-mute);line-height:1;
+}
+.debate-close:hover{color:var(--bordeaux)}
+.debate-fallback{
+  background:rgba(122,31,34,.08);border:1px solid var(--err);color:var(--err);
+  padding:10px 14px;margin:12px 0 16px;font-size:12.5px;font-weight:500;
+}
+.debate-scenarios{
+  background:#fdf8ec;border:1px solid var(--gold);border-left:3px solid var(--gold);
+  padding:10px 14px 12px;margin:12px 0 16px;
+}
+.debate-scenarios .s-head{
+  font-family:var(--mono);font-size:10px;letter-spacing:.26em;text-transform:uppercase;
+  color:var(--gold);font-weight:600;margin-bottom:6px;
+}
+.debate-scenarios ul{margin:0;padding-left:18px}
+.debate-scenarios li{font-size:12.5px;line-height:1.6;color:var(--ink-soft);margin:2px 0}
+.debate-roles{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:14px 0 18px}
+.debate-role{
+  border:1px solid var(--hairline-strong);padding:14px 14px 12px;background:#fdf8ec;
+  display:flex;flex-direction:column;gap:8px;
+}
+.debate-role.failed{opacity:.55;background:#f1ebdc}
+.debate-role .role-head{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.debate-role .role-name{
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--bordeaux);font-weight:600;
+}
+.debate-role .role-model{font-family:var(--mono);font-size:10px;color:var(--ink-mute)}
+.debate-role .role-cat{
+  font-family:var(--serif-body);font-size:14px;font-weight:600;color:var(--ink);
+  word-break:break-word;
+}
+.debate-role .role-rat{font-size:12px;line-height:1.55;color:var(--ink-soft);font-style:italic}
+.debate-role .role-err{font-family:var(--mono);font-size:11px;color:var(--err)}
+.debate-judge{
+  border:2px solid var(--navy);background:#f6f0e2;padding:16px 18px;
+}
+.debate-judge .j-head{
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;
+  color:var(--navy);font-weight:600;margin-bottom:6px;
+}
+.debate-judge .j-final{
+  font-family:var(--serif-display);font-size:18px;font-weight:500;color:var(--ink);
+  margin:4px 0 8px;word-break:break-word;
+}
+.debate-judge .j-reason{font-size:13px;line-height:1.7;color:var(--ink-soft)}
+.debate-judge .j-winner{
+  display:inline-block;margin-top:8px;padding:2px 10px;
+  font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;
+  border:1px solid var(--navy);color:var(--navy);
+}
+@media(max-width:760px){.debate-roles{grid-template-columns:1fr}}
+
+/* --- MAIN -------------------------------------------------- */
+.main{
+  flex:1;display:flex;flex-direction:column;overflow:hidden;
+  background:var(--paper);
+  position:relative;
+}
+.main::before{
+  content:"";position:absolute;top:0;left:0;right:0;height:6px;
+  background:linear-gradient(180deg, rgba(0,0,0,.04), transparent);
+  pointer-events:none;z-index:1;
+}
+
+/* --- REVIEW PANEL (DOCUMENT) ------------------------------- */
+.review-panel{
+  background:
+    linear-gradient(180deg, #fbf6ec 0%, #f6f0e2 100%);
+  border-bottom:1px solid var(--rule);
+  padding:32px 48px 28px;
+  display:none;flex-direction:column;gap:18px;
+  max-height:72vh;overflow-y:auto;flex-shrink:0;
+  position:relative;
+  box-shadow:inset 0 0 0 1px rgba(107,26,46,.06), 0 1px 0 rgba(42,36,32,.04);
+}
+.review-panel.active{display:flex;animation:fade-in .3s ease both}
+/* bordeaux spine */
+.review-panel::before{
+  content:"";position:absolute;left:0;top:0;bottom:0;width:4px;
+  background:var(--bordeaux);
+}
+/* corner type-ornament */
+.review-panel::after{
+  content:"※";position:absolute;top:18px;right:28px;
+  font-family:var(--serif-display);font-size:18px;color:var(--bordeaux);
+  opacity:.55;
+}
+
+.review-panel-header{
+  display:flex;align-items:baseline;justify-content:flex-start;gap:16px;flex-wrap:wrap;
+  padding-bottom:14px;border-bottom:1px solid var(--hairline);
+}
+.review-panel-header::before{
+  content:"EDITORIAL REVIEW";
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.38em;
+  color:var(--bordeaux);font-weight:600;
+  padding:3px 8px;border:1px solid var(--bordeaux);
+  align-self:center;
+}
+#reviewTitle{
+  font-family:var(--serif-display);font-weight:400;font-size:26px;
+  line-height:1.15;letter-spacing:-.01em;color:var(--ink);
+  font-variation-settings:"SOFT" 30, "opsz" 110;
+}
+.review-round-badge{
+  background:transparent;color:var(--ink-mute);
+  font-family:var(--mono);font-size:10px;font-weight:500;
+  padding:3px 10px;border-radius:0;border:1px solid var(--hairline-strong);
+  letter-spacing:.18em;text-transform:uppercase;
+  align-self:center;
+}
+
+/* raw preview (archive excerpt) */
+#rawPreviewArea{
+  border-left:2px solid var(--gold);
+  padding-left:14px;
+}
+.raw-preview-label{
+  font-family:var(--mono);font-size:10px;letter-spacing:.28em;
+  text-transform:uppercase;color:var(--gold);
+  margin-bottom:6px;font-weight:600;
+}
+.raw-preview{
+  background:transparent;
+  border:none;
+  padding:0;
+  font-family:var(--mono);font-size:11px;line-height:1.55;
+  max-height:150px;overflow-y:auto;white-space:pre-wrap;
+  color:var(--ink-soft);
+}
+
+/* notices — telegrams */
+.wait-notice,.competitor-notice{
+  font-family:var(--mono);font-size:11px;letter-spacing:.08em;
+  padding:10px 14px 10px 16px;
+  border-left:3px solid var(--navy);
+  background:linear-gradient(90deg, rgba(15,30,58,.05), transparent);
+  color:var(--navy);font-weight:500;
+  display:flex;align-items:center;gap:10px;
+}
+.competitor-notice{
+  border-left-color:var(--gold);color:var(--warn);
+  background:linear-gradient(90deg, rgba(161,125,58,.08), transparent);
+  margin-bottom:2px;
+}
+
+/* review content — the document body */
+.review-content{
+  background:#fdf8ec;
+  border:1px solid var(--hairline-strong);
+  padding:28px 36px;
+  font-family:var(--serif-body);font-size:14.5px;line-height:1.8;
+  max-height:44vh;overflow-y:auto;color:var(--ink);
+  position:relative;
+  column-rule:1px solid var(--hairline);
+}
+.review-content::before{
+  content:"";position:absolute;top:12px;left:12px;right:12px;bottom:12px;
+  border:1px solid rgba(107,26,46,.08);pointer-events:none;
+}
+.review-content h1,.review-content h2,.review-content h3,.review-content h4{
+  font-family:var(--serif-display);font-weight:500;color:var(--ink);
+  letter-spacing:-.01em;margin:18px 0 10px;
+  font-variation-settings:"SOFT" 30, "opsz" 80;
+}
+.review-content h1{font-size:22px;font-weight:600}
+.review-content h2{font-size:18px;padding-bottom:4px;border-bottom:1px solid var(--hairline);color:var(--bordeaux)}
+.review-content h3{font-size:15.5px;font-style:italic;font-weight:400;color:var(--navy)}
+.review-content h4{font-size:13.5px;text-transform:uppercase;letter-spacing:.12em;font-family:var(--mono);font-weight:600;color:var(--bordeaux)}
+.review-content p{margin:8px 0;text-align:justify;hyphens:auto}
+.review-content strong{color:var(--bordeaux);font-weight:600}
+.review-content em{color:var(--navy);font-style:italic}
+.review-content ul{margin:8px 0 8px 0;padding-left:0;list-style:none}
+.review-content li{position:relative;padding:3px 0 3px 22px}
+.review-content li::before{
+  content:"—";position:absolute;left:0;top:3px;
+  color:var(--bordeaux);font-weight:600;
+}
+.review-content a{color:var(--bordeaux);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.review-content hr{border:none;height:1px;background:var(--hairline-strong);margin:18px 0;position:relative}
+.review-content hr::after{
+  content:"❦";position:absolute;top:-11px;left:50%;transform:translateX(-50%);
+  background:#fdf8ec;padding:0 12px;color:var(--bordeaux);font-size:14px;
+}
+.review-content table{width:100%;border-collapse:collapse;margin:14px 0;font-size:13px}
+.review-content th,.review-content td{padding:8px 12px;text-align:left;border-bottom:1px solid var(--hairline)}
+.review-content th{
+  font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.18em;
+  color:var(--ink-mute);font-weight:600;border-bottom:1px solid var(--rule);
+}
+.review-content code{
+  font-family:var(--mono);font-size:12px;
+  background:rgba(107,26,46,.06);color:var(--bordeaux);
+  padding:1px 6px;border-radius:0;
+}
+
+/* review actions bar */
+.review-actions{
+  display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;
+  padding-top:4px;
+}
+.review-actions .input-group{flex:1;min-width:280px;margin-bottom:0}
+.review-actions label{color:var(--ink-soft)}
+
+/* --- HISTORY (ARCHIVE) ------------------------------------- */
+.history-panel{
+  background:var(--paper-warm);
+  border-top:1px solid var(--rule);
+  padding:14px 48px 16px;
+  display:none;flex-shrink:0;
+  position:relative;
+}
+.history-panel.show{display:block;animation:fade-in .3s ease both}
+.history-panel h4{
+  font-family:var(--mono);font-size:9.5px;font-weight:600;
+  letter-spacing:.32em;text-transform:uppercase;color:var(--bordeaux);
+  margin-bottom:10px;display:flex;align-items:center;gap:8px;
+}
+.history-panel h4::before{content:"❦";color:var(--bordeaux);font-size:14px;letter-spacing:0}
+.history-panel h4::after{
+  content:"";flex:1;height:1px;background:var(--hairline-strong);
+}
+.history-items{display:flex;flex-wrap:wrap;gap:8px}
+.history-chip{
+  background:transparent;
+  border:1px solid var(--hairline-strong);border-radius:0;
+  padding:5px 12px;
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;
+  color:var(--ink-soft);cursor:pointer;transition:all .15s ease;
+}
+.history-chip:hover{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+
+/* --- OUTPUT (MAGAZINE SECTIONS) ---------------------------- */
+.output-area{flex:1;display:flex;flex-direction:column;overflow:hidden;background:var(--paper)}
+.output-tabs{
+  display:flex;gap:0;
+  border-bottom:1px solid var(--rule);
+  background:linear-gradient(180deg, var(--paper-warm), var(--paper));
+  padding:0 48px;flex-shrink:0;position:relative;
+}
+.output-tabs::before{
+  content:"SECTIONS";
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.38em;
+  color:var(--ink-mute);font-weight:600;
+  align-self:center;padding-right:24px;margin-right:8px;
+  border-right:1px solid var(--hairline-strong);
+}
+.tab-btn{
+  padding:14px 22px;
+  font-family:var(--serif-display);font-size:14px;font-weight:400;
+  color:var(--ink-mute);border:none;background:none;cursor:pointer;
+  border-bottom:2px solid transparent;
+  transition:color .18s ease, border-color .2s ease;
+  letter-spacing:.01em;font-variation-settings:"opsz" 60;
+  position:relative;
+}
+.tab-btn::before{
+  content:counter(tab, upper-roman) ".";
+  counter-increment:tab;
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.18em;
+  color:var(--bordeaux);font-weight:600;margin-right:8px;
+  vertical-align:2px;
+}
+.output-tabs{counter-reset:tab}
+.tab-btn:hover{color:var(--ink)}
+.tab-btn.active{
+  color:var(--ink);
+  border-bottom-color:var(--bordeaux);
+  font-style:italic;font-weight:500;
+}
+
+.tab-content{display:none;flex:1;overflow-y:auto;padding:40px 56px}
+.tab-content.active{display:block;animation:fade-in .3s ease both}
+.output-block{
+  font-family:var(--serif-body);font-size:14.5px;line-height:1.85;
+  max-width:780px;margin:0 auto;color:var(--ink);
+}
+.output-block h1,.output-block h2,.output-block h3,.output-block h4{
+  font-family:var(--serif-display);font-weight:500;color:var(--ink);
+  letter-spacing:-.012em;line-height:1.2;margin:32px 0 12px;
+  font-variation-settings:"SOFT" 30, "opsz" 110;
+}
+.output-block h1{
+  font-size:34px;font-weight:600;margin-top:0;
+  padding-bottom:12px;border-bottom:2px solid var(--rule);
+  position:relative;
+}
+.output-block h1::after{
+  content:"";position:absolute;bottom:-2px;left:0;width:64px;height:4px;
+  background:var(--bordeaux);
+}
+.output-block h2{font-size:24px;color:var(--bordeaux);margin-top:36px;padding-top:4px;border-top:1px solid var(--hairline)}
+.output-block h3{font-size:18px;font-style:italic;font-weight:400;color:var(--navy)}
+.output-block h4{
+  font-size:12px;font-family:var(--mono);text-transform:uppercase;
+  letter-spacing:.22em;color:var(--bordeaux);font-weight:600;margin-top:24px;
+}
+.output-block p{margin:10px 0;text-align:justify;hyphens:auto}
+.output-block p:first-of-type::first-letter{
+  font-family:var(--serif-display);font-size:3.6em;line-height:.85;
+  float:left;padding:6px 10px 0 0;font-weight:500;color:var(--bordeaux);
+  font-variation-settings:"opsz" 144,"SOFT" 30;
+}
+.output-block strong{color:var(--bordeaux);font-weight:600}
+.output-block em{color:var(--navy);font-style:italic}
+.output-block ul{margin:12px 0;padding-left:0;list-style:none}
+.output-block li{position:relative;padding:4px 0 4px 24px}
+.output-block li::before{content:"—";position:absolute;left:0;top:4px;color:var(--bordeaux);font-weight:600}
+.output-block a{color:var(--bordeaux);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.output-block hr{border:none;height:1px;background:var(--hairline-strong);margin:24px 0;position:relative}
+.output-block hr::after{
+  content:"❦";position:absolute;top:-12px;left:50%;transform:translateX(-50%);
+  background:var(--paper);padding:0 14px;color:var(--bordeaux);font-size:15px;
+}
+.output-block table{
+  width:100%;border-collapse:collapse;margin:18px 0;
+  font-family:var(--serif-body);font-size:13.5px;
+  border-top:2px solid var(--rule);border-bottom:2px solid var(--rule);
+}
+.output-block th,.output-block td{padding:10px 14px;text-align:left;border-bottom:1px solid var(--hairline)}
+.output-block th{
+  font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.2em;
+  color:var(--ink-mute);font-weight:600;
+  border-bottom:1px solid var(--rule);background:var(--paper-warm);
+}
+.output-block tr:hover td{background:rgba(107,26,46,.04)}
+.output-block code{
+  font-family:var(--mono);font-size:12.5px;
+  background:rgba(107,26,46,.06);color:var(--bordeaux);
+  padding:1px 6px;
+}
+
+/* placeholder — blank plate */
+.placeholder{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:80px 20px;color:var(--ink-mute);gap:18px;
+  font-family:var(--serif-body);font-style:italic;
+  border:1px dashed var(--hairline-strong);max-width:560px;margin:40px auto;
+  background:linear-gradient(180deg, transparent, rgba(255,250,238,.4));
+}
+.placeholder .icon{
+  font-family:var(--serif-display);font-size:36px;
+  color:var(--bordeaux);opacity:.55;letter-spacing:0;
+  font-variation-settings:"opsz" 144;font-weight:300;
+}
+.placeholder p{font-size:13px;letter-spacing:.02em}
+
+/* --- STATUS BAR (TICKER) ----------------------------------- */
+.status-bar{
+  background:var(--navy-deep);color:var(--paper);
+  border-top:1px solid var(--rule);
+  padding:8px 40px;flex-shrink:0;
+  display:flex;align-items:center;gap:14px;
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.22em;
+  text-transform:uppercase;
+  position:relative;overflow:hidden;
+}
+.status-bar::before{
+  content:"TICKER";
+  color:var(--gold);font-weight:600;letter-spacing:.38em;
+  padding-right:14px;margin-right:4px;border-right:1px solid rgba(244,239,230,.2);
+}
+.status-bar::after{
+  content:"·  AMAZON RESEARCH DESK  ·  v4.1  ·  INTL. EDITION  ·";
+  position:absolute;right:40px;top:50%;transform:translateY(-50%);
+  color:var(--gold);opacity:.6;letter-spacing:.32em;font-size:9.5px;
+}
+.status-dot{
+  width:7px;height:7px;border-radius:50%;
+  background:var(--ink-mute);
+  box-shadow:0 0 0 0 rgba(255,255,255,0);
+}
+.status-dot.connected{background:#6ea868;box-shadow:0 0 0 3px rgba(110,168,104,.2)}
+.status-dot.running{background:var(--gold);animation:pulse 1.4s ease-in-out infinite}
+.status-dot.error{background:#c96166}
+#statusText{color:var(--paper)}
+
+/* --- TOAST ------------------------------------------------- */
+.toast{
+  position:fixed;bottom:60px;left:50%;transform:translateX(-50%);
+  background:var(--ink);color:var(--paper);
+  padding:12px 22px;border-radius:0;border:1px solid var(--bordeaux);
+  font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;
+  z-index:9999;opacity:0;transition:opacity .3s;pointer-events:none;
+  box-shadow:0 20px 40px -20px rgba(0,0,0,.4);
+}
+.toast.show{opacity:1}
+
+/* --- ANIMATIONS -------------------------------------------- */
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
+@keyframes fade-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+
+/* --- SCROLLBARS -------------------------------------------- */
+*::-webkit-scrollbar{width:8px;height:8px}
+*::-webkit-scrollbar-track{background:transparent}
+*::-webkit-scrollbar-thumb{background:var(--hairline-strong);border-radius:0}
+*::-webkit-scrollbar-thumb:hover{background:var(--bordeaux)}
+
+/* --- SELECTION --------------------------------------------- */
+::selection{background:var(--bordeaux);color:var(--paper)}
+
+/* --- RESPONSIVE -------------------------------------------- */
+@media (max-width:1100px){
+  .header{padding:14px 24px 12px}
+  .header h1{font-size:26px}
+  .sidebar{width:260px}
+  .review-panel,.history-panel{padding-left:28px;padding-right:28px}
+  .tab-content{padding:28px 32px}
+  .output-tabs{padding:0 28px}
+}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="masthead-left">
+    VOL. IV · ISSUE 07<br>
+    <span style="opacity:.6">COMPETITIVE INTELLIGENCE</span>
+  </div>
+  <div class="masthead-center">
+    <div class="masthead-eyebrow">— The Amazon Research Desk —</div>
+    <h1>Amazon<span class="sep">·</span><em>Intelligence</em> Workflow</h1>
+  </div>
+  <div class="masthead-right">
+    <b>EST. MMXXIV</b><br>
+    <span style="opacity:.6">EDITORIAL / STRATEGY</span>
+  </div>
+  <div class="masthead-meta">
+    <span>Dossier Production System</span>
+    <span><span class="dot"></span>Spec Distillation<span class="dot"></span>Category Mapping<span class="dot"></span>Competitor Scrape<span class="dot"></span>Whitepaper<span class="dot"></span>Strategy<span class="dot"></span>Listing</span>
+    <span>All Copy Proof-Reviewed</span>
+  </div>
+</header>
+
+<div class="layout">
+
+  <aside class="sidebar">
+    <div class="sidebar-top">
+      <h3>Commission</h3>
+      <div class="input-group">
+        <label>Product Dossier Path · 产品文档路径</label>
+        <input type="text" id="filePath" placeholder="C:\Users\…\product.xlsx" />
+      </div>
+      <button class="btn btn-primary" id="startBtn" onclick="startWorkflow()">Begin Analysis</button>
+    </div>
+
+    <div class="sidebar-steps">
+      <h3>Docket</h3>
+      <div class="docket-hint" id="docketHint" style="display:none">
+        点击任一已完成步骤 · 回到那一步重新执行（原路径会保留）
+      </div>
+      <div id="stepsList">
+        <div class="placeholder" style="margin:12px 0;padding:28px 14px;border:1px dashed var(--hairline-strong)">
+          <div class="icon">∞</div>
+          <p style="font-size:11.5px;text-align:center">The docket will be filled<br>as the desk processes your commission.</p>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+
+    <section class="review-panel" id="reviewPanel">
+      <div class="review-panel-header">
+        <h2 id="reviewTitle">Editorial Review</h2>
+        <span class="review-round-badge" id="reviewRound" style="display:none"></span>
+      </div>
+
+      <div id="rawPreviewArea" style="display:none">
+        <div class="raw-preview-label">Archive Excerpt · 原始输出预览</div>
+        <div class="raw-preview" id="rawPreview"></div>
+      </div>
+
+      <div id="waitNotice" style="display:none" class="wait-notice">
+        ◷&nbsp; <span id="waitNoticeText"></span>
+      </div>
+
+      <div class="review-content" id="reviewContent"></div>
+
+      <div class="review-actions" id="reviewActions">
+        <div class="input-group">
+          <label id="feedbackLabel">Editor's Note · 审核意见（通过则留空或输入"通过"）</label>
+          <textarea id="feedbackInput" placeholder="输入修改意见，或直接输入「通过」..."></textarea>
+        </div>
+        <button class="btn btn-success" id="approveBtn" onclick="submitReview('approve')">✓ Approve</button>
+        <button class="btn btn-default" id="reviseBtn" onclick="submitReview('revise')">✎ Revise</button>
+        <button class="btn btn-default" id="regenBtn" onclick="regenReview()">↺ Regenerate</button>
+      </div>
+    </section>
+
+    <section class="history-panel" id="historyPanel">
+      <h4>Archive · 审核历史记录</h4>
+      <div class="history-items" id="historyItems"></div>
+    </section>
+
+    <section class="output-area">
+      <div class="output-tabs">
+        <button class="tab-btn active" onclick="switchTab(event,'whitepaper')">Whitepaper · 竞品白皮书</button>
+        <button class="tab-btn" onclick="switchTab(event,'strategy')">Strategy · 产品战略</button>
+        <button class="tab-btn" onclick="switchTab(event,'listing')">Listing · Title &amp; Bullets (EN)</button>
+        <button class="tab-btn" onclick="switchTab(event,'listing_cn')">Listing · 中文翻译</button>
+      </div>
+
+      <div class="tab-content active" id="tab-whitepaper">
+        <div class="output-block" id="output-whitepaper">
+          <div class="placeholder"><div class="icon">❦</div><p>The competitor whitepaper will be set in type here.</p></div>
+        </div>
+      </div>
+
+      <div class="tab-content" id="tab-strategy">
+        <div class="output-block" id="output-strategy">
+          <div class="placeholder"><div class="icon">§</div><p>Product strategy copy will appear once drafted.</p></div>
+        </div>
+      </div>
+
+      <div class="tab-content" id="tab-listing">
+        <div class="output-block" id="output-listing">
+          <div class="placeholder"><div class="icon">Æ</div><p>The English listing will appear here.</p></div>
+        </div>
+      </div>
+
+      <div class="tab-content" id="tab-listing_cn">
+        <div class="output-block" id="output-listing_cn">
+          <div class="placeholder"><div class="icon">¶</div><p>中文翻译将在此排印（英文定稿后自动生成）。</p></div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="status-bar">
+      <div class="status-dot" id="statusDot"></div>
+      <span id="statusText">Standby · 就绪中</span>
+    </footer>
+
+  </main>
+</div>
+
+<div class="debate-overlay" id="debateOverlay" onclick="closeDebateIfBackdrop(event)">
+  <div class="debate-modal" onclick="event.stopPropagation()">
+    <button class="debate-close" onclick="closeDebate()" title="关闭">×</button>
+    <h3>BSR 类目辩论记录</h3>
+    <div id="debateBody"></div>
+  </div>
+</div>
+
+<script>
+let threadId=null,ws=null;
+let currentReviewType=null;
+let currentPayload=null;
+const REVIEW_TYPE_TO_NODE={
+  'spec_review':'spec_human_review',
+  'keyword_review':'keyword_human_review',
+  'competitor_review':'competitor_human_review',
+  'competitor_confirm':'competitor_confirm_review',
+  'whitepaper_review':'whitepaper_human_review',
+  'strategy_review':'strategy_human_review',
+  'listing_review':'listing_human_review',
+};
+const reviewHistory=[];
+const stepMap={};
+// node_name -> {checkpoint_id, display}; updated by refreshCheckpoints()
+const nodeCheckpoints={};
+
+async function startWorkflow(){
+  const fp=document.getElementById('filePath').value.trim().replace(/^["']|["']$/g,'');
+  if(!fp){alert('请输入产品文档路径');return;}
+  document.getElementById('startBtn').disabled=true;
+  clearSteps();
+  addStep('start','工作流启动中...','running');
+  try{
+    const r=await fetch('/api/start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({file_path:fp})});
+    const d=await r.json();
+    threadId=d.thread_id;
+    connectWebSocket(threadId);
+  }catch(e){
+    addStep('err','启动失败: '+e.message,'error');
+    document.getElementById('startBtn').disabled=false;
+  }
+}
+
+function connectWebSocket(tid){
+  const proto=location.protocol==='https:'?'wss:':'ws:';
+  ws=new WebSocket(proto+'//'+location.host+'/ws/'+tid);
+  ws.onopen=()=>{setStatus('connected','已连接');setInterval(()=>{if(ws&&ws.readyState===1)ws.send(JSON.stringify({type:'ping'}));},25000);};
+  ws.onmessage=(e)=>{try{handleMessage(JSON.parse(e.data));}catch(err){}};
+  ws.onclose=()=>setStatus('','连接已断开');
+  ws.onerror=()=>setStatus('error','WebSocket错误');
+}
+
+function handleMessage(msg){
+  switch(msg.type){
+    case 'workflow_started':
+      setStatus('running','工作流运行中...');
+      updateStep('start','工作流已启动','done');
+      break;
+    case 'node_complete':
+      addStep(msg.node,msg.message,'done');
+      setStatus('running','正在执行: '+_shortName(msg.message));
+      if(msg.node==='generate_whitepaper'||msg.node==='revise_whitepaper'){
+        fetchAndUpdateState();
+      }
+      if(msg.node==='generate_category'){
+        fetchDebate();
+      }
+      refreshCheckpoints();
+      break;
+    case 'interrupt':
+      showReviewPanel(msg.payload);
+      var cb=document.getElementById('historyCloseBtn');
+      if(cb)cb.style.display='none';
+      document.getElementById('reviewActions').style.display='';
+      refreshCheckpoints();
+      break;
+    case 'resuming':
+      hideReviewPanel();
+      setStatus('running','继续执行中...');
+      break;
+    case 'workflow_complete':
+      setStatus('connected','已连接');
+      document.getElementById('startBtn').disabled=false;
+      currentPayload=null;
+      showResults(msg.result);
+      break;
+    case 'error':
+      setStatus('error','错误: '+msg.message);
+      addStep('err_'+Date.now(),'[错误] '+msg.message,'error');
+      document.getElementById('startBtn').disabled=false;
+      break;
+  }
+}
+
+async function fetchAndUpdateState(){
+  if(!threadId)return;
+  try{
+    const r=await fetch('/api/state/'+threadId);
+    const d=await r.json();
+    const v=d.values||{};
+    if(v.competitor_whitepaper)setOutput('whitepaper',v.competitor_whitepaper);
+    if(v.product_strategy_final)setOutput('strategy',v.product_strategy_final);
+    if(v.listing_final)setOutput('listing',v.listing_final);
+    if(v.listing_chinese)setOutput('listing_cn',v.listing_chinese);
+  }catch(e){}
+}
+
+let _ckTimer=null;
+function refreshCheckpoints(){
+  if(_ckTimer)clearTimeout(_ckTimer);
+  _ckTimer=setTimeout(_loadCheckpoints,300);
+}
+async function _loadCheckpoints(){
+  if(!threadId)return;
+  try{
+    const r=await fetch('/api/checkpoints/'+threadId);
+    if(!r.ok)return;
+    const d=await r.json();
+    const raw=(d.checkpoints||[]);
+    // history is newest-first; keep the newest checkpoint per node.
+    const seen=new Set();
+    for(const c of raw){
+      const node=c.current_node||'';
+      if(!node||node==='__start__')continue;
+      if(seen.has(node))continue;
+      seen.add(node);
+      nodeCheckpoints[node]={checkpoint_id:c.checkpoint_id,display:c.current_node_display||node};
+    }
+    // annotate existing steps with fork handles
+    for(const node of Object.keys(nodeCheckpoints)){
+      _attachForkHandle(node);
+    }
+    const hint=document.getElementById('docketHint');
+    if(hint && Object.keys(nodeCheckpoints).length)hint.style.display='';
+  }catch(e){}
+}
+function _attachForkHandle(node){
+  const el=document.getElementById('step-'+node);
+  if(!el)return;
+  const ck=nodeCheckpoints[node];
+  if(!ck)return;
+  // always refresh to latest checkpoint id for this node
+  el.dataset.checkpointId=ck.checkpoint_id;
+  el.dataset.nodeName=node;
+  if(el.dataset.forkReady==='1')return;
+  el.classList.add('step-node');
+  el.title='点击从这一步重做（原路径会保留）';
+  const btn=document.createElement('span');
+  btn.className='step-fork';
+  btn.textContent='↺ 重来';
+  el.appendChild(btn);
+  el.onclick=(ev)=>{
+    ev.preventDefault();
+    forkFromNode(node);
+  };
+  el.dataset.forkReady='1';
+}
+async function forkFromNode(node){
+  const ck=nodeCheckpoints[node];
+  if(!ck||!threadId)return;
+  if(!confirm('确定要回到「'+ck.display+'」这一步重新执行吗？\n\n原来的路径会保留，新执行作为一条新分支。'))return;
+  try{
+    const r=await fetch('/api/fork',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({thread_id:threadId,checkpoint_id:ck.checkpoint_id})});
+    if(!r.ok){alert('操作失败: '+await r.text());return;}
+    setStatus('running','从「'+ck.display+'」重新执行...');
+    hideReviewPanel();
+  }catch(e){alert('出错: '+e.message);}
+}
+
+// ── BSR debate modal ──────────────────────────────────────────
+let _debateData=null;
+const _ROLE_DISPLAY={
+  category_taxonomist:'品类专家',
+  ops_veteran:'资深操盘手',
+  shopper_intent:'买家视角',
+};
+async function fetchDebate(){
+  if(!threadId)return;
+  try{
+    const r=await fetch('/api/bsr_debate/'+threadId);
+    if(!r.ok)return;
+    const d=await r.json();
+    if(d && d.bsr_debate){
+      _debateData=d.bsr_debate;
+      _attachDebateHandle('generate_category');
+    }
+  }catch(e){}
+}
+function _attachDebateHandle(node){
+  const el=document.getElementById('step-'+node);
+  if(!el)return;
+  if(el.dataset.debateReady==='1')return;
+  if(!_debateData)return;
+  const btn=document.createElement('span');
+  btn.className='step-debate';
+  btn.textContent='💭';
+  btn.title='查看三角色辩论记录';
+  btn.onclick=(ev)=>{ev.stopPropagation();ev.preventDefault();openDebate();};
+  el.appendChild(btn);
+  el.dataset.debateReady='1';
+}
+function openDebate(){
+  if(!_debateData){alert('辩论记录还没到呢');return;}
+  const body=document.getElementById('debateBody');
+  const d=_debateData;
+  let html='';
+  if(d.fallback_used){
+    html+='<div class="debate-fallback">⚠ 本次辩论未成功完成，已回退到单模型结果。原因：'
+         +escHtml(d.fallback_reason||'未知')+'</div>';
+  }
+  const scenarios=Array.isArray(d.scenarios)?d.scenarios:[];
+  if(scenarios.length){
+    html+='<div class="debate-scenarios"><div class="s-head">参考使用场景</div><ul>';
+    for(const s of scenarios)html+='<li>'+escHtml(s)+'</li>';
+    html+='</ul></div>';
+  }
+  const roles=d.roles||{};
+  html+='<div class="debate-roles">';
+  const roleKeys=['category_taxonomist','ops_veteran','shopper_intent'];
+  for(const k of roleKeys){
+    const info=roles[k];
+    if(!info){
+      html+='<div class="debate-role failed"><div class="role-head"><span class="role-name">'
+           +escHtml(_ROLE_DISPLAY[k]||k)+'</span></div>'
+           +'<div class="role-err">未参与（辩论被禁用或降级）</div></div>';
+      continue;
+    }
+    const failed=!info.ok;
+    html+='<div class="debate-role'+(failed?' failed':'')+'">'
+         +'<div class="role-head"><span class="role-name">'+escHtml(_ROLE_DISPLAY[k]||k)+'</span>'
+         +'<span class="role-model">'+escHtml(info.model||'')+'</span></div>';
+    if(failed){
+      html+='<div class="role-err">失败：'+escHtml(info.error||'unknown')+'</div>';
+    }else{
+      html+='<div class="role-cat">'+escHtml(info.category||'')+'</div>'
+           +'<div class="role-rat">'+escHtml(info.rationale||'(无说明)')+'</div>';
+    }
+    html+='</div>';
+  }
+  html+='</div>';
+  const judge=d.judge;
+  if(judge){
+    html+='<div class="debate-judge">'
+         +'<div class="j-head">裁判结果</div>'
+         +'<div class="j-final">'+escHtml(judge.final_category||'')+'</div>'
+         +'<div class="j-reason">'+escHtml(judge.reasoning||'')+'</div>'
+         +'<span class="j-winner">采纳：'+escHtml(judge.winning_role||'synthesis')+'</span>'
+         +'</div>';
+  }
+  body.innerHTML=html;
+  document.getElementById('debateOverlay').classList.add('show');
+}
+function closeDebate(){document.getElementById('debateOverlay').classList.remove('show');}
+function closeDebateIfBackdrop(e){
+  if(e.target && e.target.id==='debateOverlay')closeDebate();
+}
+
+function showReviewPanel(payload){
+  const panel=document.getElementById('reviewPanel');
+  panel.classList.add('active');
+  currentPayload=payload;
+  document.getElementById('reviewActions').style.display='';
+  var _hcb=document.getElementById('historyCloseBtn');
+  if(_hcb)_hcb.style.display='none';
+  const title=payload.title||'人工审核';
+  document.getElementById('reviewTitle').textContent=title;
+  const rnd=payload.round;
+  const badge=document.getElementById('reviewRound');
+  if(rnd){badge.textContent='第'+rnd+'轮 / 最多5轮';badge.style.display='';}
+  else{badge.style.display='none';}
+  const rawArea=document.getElementById('rawPreviewArea');
+  if(payload.raw_content){rawArea.style.display='';document.getElementById('rawPreview').textContent=payload.raw_content;}
+  else{rawArea.style.display='none';}
+  const waitEl=document.getElementById('waitNotice');
+  const waitType=payload.type;
+  currentReviewType=waitType;
+  if(waitType==='keyword_review'){
+    waitEl.style.display='';
+    document.getElementById('waitNoticeText').textContent='通过后系统将开始搜索竞品，预计需要 5-10 分钟，请耐心等待。';
+  }else if(waitType==='competitor_review'){
+    waitEl.style.display='none';
+  }else if(waitType==='competitor_confirm'){
+    waitEl.style.display='';
+    document.getElementById('waitNoticeText').textContent='确认后系统将开始抓取竞品数据，预计需要 10-15 分钟，请耐心等待。';
+  }else if(waitType==='strategy_review'){
+    waitEl.style.display='';
+    document.getElementById('waitNoticeText').textContent='提交后系统将生成标题和五点描述并进行 LLM 自审，预计需要 8-10 分钟，请耐心等待。';
+  }else{waitEl.style.display='none';}
+  const compNotice=document.getElementById('competitorNotice');
+  if(compNotice)compNotice.style.display='none';
+  const content=document.getElementById('reviewContent');
+  content.innerHTML=renderMarkdown(payload.content||'');
+  document.getElementById('feedbackInput').value='';
+  const approveBtn=document.getElementById('approveBtn');
+  const reviseBtn=document.getElementById('reviseBtn');
+  const feedbackLabel=document.getElementById('feedbackLabel');
+  if(waitType==='competitor_review'){
+    approveBtn.style.display='none';
+    reviseBtn.textContent='✓ 提交筛选指令';
+    reviseBtn.className='btn btn-success';
+    feedbackLabel.textContent='请输入您的竞品筛选指令（如：保留1-10，删除第3个）';
+  }else{
+    approveBtn.style.display='';
+    reviseBtn.textContent='✎ Revise';
+    reviseBtn.className='btn btn-default';
+    feedbackLabel.textContent="Editor's Note · 审核意见（通过则留空或输入“通过”）";
+  }
+  reviewHistory.push({title,content:payload.content||'',type:waitType,round:rnd});
+  updateHistoryPanel();
+  panel.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function hideReviewPanel(){
+  document.getElementById('reviewPanel').classList.remove('active');
+}
+
+function updateHistoryPanel(){
+  if(reviewHistory.length===0)return;
+  const panel=document.getElementById('historyPanel');
+  panel.classList.add('show');
+  const items=document.getElementById('historyItems');
+  items.innerHTML='';
+  reviewHistory.forEach((h,i)=>{
+    const chip=document.createElement('span');
+    chip.className='history-chip';
+    chip.textContent=(h.round?'[R'+h.round+'] ':'')+h.title;
+    chip.onclick=()=>showHistoryItem(i);
+    items.appendChild(chip);
+  });
+}
+
+function showHistoryItem(idx){
+  const h=reviewHistory[idx];
+  const panel=document.getElementById('reviewPanel');
+  panel.classList.add('active');
+  document.getElementById('reviewTitle').textContent=h.title+' (历史)';
+  const badge=document.getElementById('reviewRound');
+  if(h.round){badge.textContent='第'+h.round+'轮';badge.style.display='';}
+  else{badge.style.display='none';}
+  document.getElementById('rawPreviewArea').style.display='none';
+  document.getElementById('waitNotice').style.display='none';
+  document.getElementById('reviewContent').innerHTML=renderMarkdown(h.content);
+  document.getElementById('reviewActions').style.display='none';
+  let closeBtn=document.getElementById('historyCloseBtn');
+  if(!closeBtn){
+    closeBtn=document.createElement('button');
+    closeBtn.id='historyCloseBtn';
+    closeBtn.className='btn btn-default';
+    closeBtn.textContent='✕ 返回当前审核';
+    closeBtn.style.cssText='margin-top:8px;';
+    closeBtn.onclick=()=>{
+      if(currentPayload){
+        showReviewPanel(currentPayload);
+      }else{
+        hideReviewPanel();
+        closeBtn.style.display='none';
+        document.getElementById('reviewActions').style.display='';
+      }
+    };
+    document.getElementById('reviewPanel').appendChild(closeBtn);
+  }
+  closeBtn.style.display='';
+  panel.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+async function submitReview(action){
+  const feedback=document.getElementById('feedbackInput').value.trim();
+  if(action==='revise'&&!feedback){
+    const type=document.getElementById('reviewTitle').textContent;
+    if(!type.includes('竞品筛选')&&!type.includes('Competitor')){
+      alert('请填写修改意见后再点击「需修改」');return;
+    }
+  }
+  const finalFeedback=(action==='approve'&&!feedback)?'通过':feedback;
+  try{
+    await fetch('/api/resume',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({thread_id:threadId,feedback:finalFeedback})});
+    currentPayload=null;
+    hideReviewPanel();
+    addStep('review_'+Date.now(),'[已提交] '+finalFeedback.substring(0,40),'done');
+  }catch(e){alert('提交失败: '+e.message);}
+}
+
+async function regenReview(){
+  if(!threadId){alert('工作流未启动');return;}
+  const nodeName=REVIEW_TYPE_TO_NODE[currentReviewType];
+  if(!nodeName){alert('当前阶段不支持重新生成');return;}
+  const regenBtn=document.getElementById('regenBtn');
+  const approveBtn=document.getElementById('approveBtn');
+  const reviseBtn=document.getElementById('reviseBtn');
+  regenBtn.disabled=true;approveBtn.disabled=true;reviseBtn.disabled=true;
+  try{
+    const r=await fetch('/api/regenerate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({thread_id:threadId,node_name:nodeName})});
+    if(!r.ok){const t=await r.text();throw new Error(t);}
+    hideReviewPanel();
+    addStep('regen_'+Date.now(),'[重新生成] '+nodeName,'running');
+  }catch(e){
+    alert('重新生成失败: '+e.message);
+  }finally{
+    regenBtn.disabled=false;approveBtn.disabled=false;reviseBtn.disabled=false;
+  }
+}
+
+function showResults(result){
+  if(result.competitor_whitepaper)setOutput('whitepaper',result.competitor_whitepaper);
+  if(result.product_strategy_final)setOutput('strategy',result.product_strategy_final);
+  if(result.listing_final)setOutput('listing',result.listing_final);
+  if(result.listing_chinese)setOutput('listing_cn',result.listing_chinese);
+}
+
+function setOutput(tab,text){
+  document.getElementById('output-'+tab).innerHTML=renderMarkdown(text);
+}
+
+function renderMarkdown(text){
+  if(!text)return'';
+  let h=text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  h=h.replace(/^#### (.+)$/gm,'<h4>$1</h4>');
+  h=h.replace(/^### (.+)$/gm,'<h3>$1</h3>');
+  h=h.replace(/^## (.+)$/gm,'<h2>$1</h2>');
+  h=h.replace(/^# (.+)$/gm,'<h1>$1</h1>');
+  h=h.replace(/\*\*\*(.+?)\*\*\*/g,'<strong><em>$1</em></strong>');
+  h=h.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>');
+  h=h.replace(/\*(.+?)\*/g,'<em>$1</em>');
+  h=h.replace(/`(.+?)`/g,'<code>$1</code>');
+  h=h.replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');
+  h=h.replace(/^---+$/gm,'<hr>');
+  h=h.replace(/(\|[^\n]+\|\n)\|[-| :]+\|\n((?:\|[^\n]+\|\n?)+)/g,function(m,hdr,rows){
+    const ths=hdr.trim().split('|').filter(c=>c.trim()).map(c=>'<th>'+c.trim()+'</th>').join('');
+    const trs=rows.trim().split('\n').map(row=>{
+      const tds=row.split('|').filter(c=>c.trim()).map(c=>'<td>'+c.trim()+'</td>').join('');
+      return'<tr>'+tds+'</tr>';
+    }).join('');
+    return'<table><thead><tr>'+ths+'</tr></thead><tbody>'+trs+'</tbody></table>';
+  });
+  h=h.replace(/^- (.+)$/gm,'<li>$1</li>');
+  h=h.replace(/(<li>.*<\/li>\n?)+/g,s=>'<ul>'+s+'</ul>');
+  h=h.replace(/\n\n/g,'</p><p>');
+  h=h.replace(/\n/g,'<br>');
+  h='<p>'+h+'</p>';
+  h=h.replace(/<p><\/p>/g,'').replace(/<p>(<h[1-4]>)/g,'$1').replace(/(<\/h[1-4]>)<\/p>/g,'$1');
+  h=h.replace(/<p>(<table>)/g,'$1').replace(/(<\/table>)<\/p>/g,'$1');
+  h=h.replace(/<p>(<ul>)/g,'$1').replace(/(<\/ul>)<\/p>/g,'$1');
+  h=h.replace(/<p>(<hr>)<\/p>/g,'$1');
+  return h;
+}
+
+function switchTab(e,name){
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));
+  e.target.classList.add('active');
+  document.getElementById('tab-'+name).classList.add('active');
+}
+
+function clearSteps(){
+  document.getElementById('stepsList').innerHTML='';
+  Object.keys(stepMap).forEach(k=>delete stepMap[k]);
+  Object.keys(nodeCheckpoints).forEach(k=>delete nodeCheckpoints[k]);
+  _debateData=null;
+  const hint=document.getElementById('docketHint');
+  if(hint)hint.style.display='none';
+}
+function addStep(id,text,status){
+  if(stepMap[id]){updateStep(id,text,status);return;}
+  const icons={pending:'○',running:'…',done:'✓',error:'!'};
+  const div=document.createElement('div');
+  div.className='step';div.id='step-'+id;
+  div.innerHTML='<div class="step-icon '+status+'">'+(icons[status]||'○')+'</div><div class="step-text '+status+'">'+escHtml(text)+'</div>';
+  document.getElementById('stepsList').appendChild(div);
+  stepMap[id]=true;
+  div.scrollIntoView({block:'nearest'});
+}
+function updateStep(id,text,status){
+  const el=document.getElementById('step-'+id);
+  if(!el){addStep(id,text,status);return;}
+  const icons={pending:'○',running:'…',done:'✓',error:'!'};
+  el.querySelector('.step-icon').className='step-icon '+status;
+  el.querySelector('.step-icon').textContent=icons[status]||'○';
+  el.querySelector('.step-text').className='step-text '+status;
+  el.querySelector('.step-text').textContent=text;
+}
+function setStatus(cls,text){
+  document.getElementById('statusDot').className='status-dot '+cls;
+  document.getElementById('statusText').textContent=text;
+}
+function escHtml(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function _shortName(msg){return msg.replace(/^✓\s*/,'').replace(/\s*完成$/,'');}
+</script>
+</body>
+</html>

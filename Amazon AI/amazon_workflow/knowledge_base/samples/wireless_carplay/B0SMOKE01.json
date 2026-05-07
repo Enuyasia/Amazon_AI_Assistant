@@ -1,0 +1,43 @@
+{
+  "asin": "B0SMOKE01",
+  "title": "Orbital Wireless CarPlay Adapter, Converts Wired CarPlay to Wireless for iPhone 15 and iPad Pro, Plug-and-Play Dongle for Commute and Business Travel",
+  "bullets": [
+    "HANDS-FREE COMMUTE - Take calls the moment you sit in the car so you can focus on traffic.",
+    "MULTI-SCENARIO - Works across commute, airport, and office pickup with auto reconnect.",
+    "STABLE CONNECTION - Crystal-clear audio handoff between Apple Maps, Spotify, and Siri.",
+    "UNIVERSAL FIT - Supports iPhone 15 and iPad Pro running iOS 17 through the factory CarPlay port.",
+    "PEACE OF MIND - Effortless pairing with no phone modifications."
+  ],
+  "aplus_highlights": [
+    "Designed for drivers who want seamless wireless CarPlay without fumbling cables."
+  ],
+  "pain_points_top5": [
+    "Occasional disconnects on long drives.",
+    "Slow initial pairing on older iPhones.",
+    "Slight audio delay with Bluetooth.",
+    "Firmware updates require a laptop.",
+    "Packaging felt flimsy."
+  ],
+  "praise_top5": [
+    "Plug-and-play, worked in under a minute.",
+    "Rock-solid connection for daily commute.",
+    "Great audio quality for hands-free calls.",
+    "Small footprint near the factory port.",
+    "Siri and Apple Maps handoff is seamless."
+  ],
+  "quality_score": 7.17,
+  "compliance": "Pass",
+  "score_breakdown": {
+    "market_insight_50": 7.5,
+    "product_feature_30": 7.4,
+    "keyword_seo_20": 6.0,
+    "weighted": 7.17
+  },
+  "label": "neutral",
+  "violations": [],
+  "method": "heuristic",
+  "critique": "",
+  "source": "stage5_scraper",
+  "captured_at": "2026-05-07",
+  "category_leaf": "wireless_carplay"
+}
